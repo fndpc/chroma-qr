@@ -22,9 +22,19 @@ fn main() {
     }
 
     // Создание последовательности бит
-    bit_sequence.push_str(encoding_method_info);
-    bit_sequence.push_str(amount_of_data);
+    bit_sequence.push_str(&encoding_method_info);
+    bit_sequence.push_str(&amount_of_data);
     for byte in bytes {
-        bit_sequence.push_str(format!("{byte:08b}"))
+        bit_sequence.push_str(&format!("{byte:08b}"))
     }
+
+    println!("\n{}", bit_sequence);
+
+    if bit_sequence.chars().count() % 8 != 0 {
+        let repeat_times = bit_sequence.chars().count() % 8;
+        println!("{}", repeat_times);
+        let repeated: String = "0".repeat(repeat_times);
+        bit_sequence.push_str(&repeated)
+    }
+    println!("\nПосле добавления нулей: {}", bit_sequence);
 }

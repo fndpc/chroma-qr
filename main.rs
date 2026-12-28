@@ -1,6 +1,5 @@
 fn main() {
-    // println!("\x1b[38;5;206mHello world!");
-    let scale = 50;
+    let scale = 5;
     let rows = scale; 
     let n = scale;
     let total_steps = (n * 3) as f64;
@@ -22,11 +21,10 @@ fn main() {
                 let b = 255 - r;
                 print!("\x1b[38;2;{r};{g};{b}m█");
             }
-        }  
-
+        }
         //создание рамки после
         print!("\x1b[38;2;255;255;255m███");
         print!("\n");
-    }      
+    }
     print!("\x1b[38;2;255;255;255m{}\n", "███".repeat(n+2));
-}          
+}

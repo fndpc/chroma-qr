@@ -1,5 +1,5 @@
 fn main() {
-    let scale = 5;
+    let scale = 25;
     let rows = scale; 
     let n = scale;
     let total_steps = (n * 3) as f64;

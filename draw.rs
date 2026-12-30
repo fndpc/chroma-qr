@@ -43,6 +43,8 @@ fn main() {
     draw_search_square(0, 0, &mut matrix);
     draw_search_square(0, 30, &mut matrix);
     draw_search_square(30, 0, &mut matrix);
+
+    draw_alignment_patterns(30, 30, &mut matrix);
     print_matrix(&matrix);
 }
 
@@ -50,22 +52,24 @@ fn draw_search_square(x: u32, y: u32, matrix: &mut Vec<Vec<u32>>) {
     let x = x as usize;
     let y = y as usize;
     for row in y..(y+7) {
-        if row == y || row == y + 6 {
-            for column in x..(x+7) {
+        for column in x..(x+7) {
+            if column == x || column == x+6 || row == y || row == y+6 || (column >= x+2 && column < x+5 && row >= y+2 && row < y+5) {
                 matrix[row][column] = 1;
             }
-        } else if row == y+2 || row == y+3 || row == y+4 {
-            matrix[row][x] = 1;
-            matrix[row][x+2] = 1;
-            matrix[row][x+3] = 1;
-            matrix[row][x+4] = 1;
-            matrix[row][x+6] = 1;
-        } else {
-            matrix[row][x] = 1;
-            matrix[row][x+6] =1;
         }
     }
+}
 
+fn draw_alignment_patterns (x: u32, y: u32, matrix: &mut Vec<Vec<u32>>) {
+    let x = x as usize;
+    let y = y as usize;
+    for row in y..(y+5) {
+        for column in x..(x+5) {
+            if column == x || column == x+4 || row == y || row == y+4 || (column == x+2 && row == y+2) {
+                matrix[row][column] = 1;
+            }
+        }
+    }
 }
 
 fn print_matrix(matrix: &Vec<Vec<u32>>) {

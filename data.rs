@@ -65,9 +65,12 @@ fn main() {
     }
     println!("{:?}", bytes_arr);
 
+    let mut data_blocks: Vec<Vec<u32>> = Vec::new();
+    let mut ec_blocks: Vec<Vec<u32>> = Vec::new();
 
-    //Создание байтов bоррекции
-    for block in bytes_arr {
+    //Создание байтов коррекции
+    let mut block_number = 1;
+    for &block in &bytes_arr {
         let mut arr: Vec<u32> = Vec::new(); 
         let maximum = block.max(18);
         for i in 0..maximum {
@@ -83,32 +86,56 @@ fn main() {
         }
         let last_index_in_chunk = (block * 8) as usize;
         bit_sequence = bit_sequence[last_index_in_chunk..].to_string();
-        println!("Первый блок {}, масив байт {:?}", block, arr);
+        println!("Блок {}, размер: {}, масив байт {:?}", block_number, block, arr);
+        data_blocks.push(arr[..block as usize].to_vec()); // Сохраняем блок данных
 
         // Алгоритм добавления коррекции (Количество байтов коррекции - 18)
-        for i in 0..arr.len() {
-            let A = arr[i];
-            arr.remove(i);
+        for i in 0..block {
+            let A = arr[0];
+            arr.remove(0);
             arr.push(0);
 
             if A == 0 {
-                break;
+               continue; 
             } else {
                 let mut B = table8[A as usize];
 
                 for j in 0..18 {
-                    let C = generating_polynomial[j] + B;
+                    let mut C = generating_polynomial[j] + B;
                     if C > 254 {
-                        B = B % 255;
-                        let galo_number = table7[B as usize];
-                        let result = A ^ galo_number;
-
+                        C = C % 255;
                     }
+                    let galo_number = table7[C as usize];
+                    let result = arr[j] ^ galo_number;
+                    arr[j] = result;
                 }
             }
         }
+        println!("Блок {block_number} после создание байтов коррекции: {arr:?}\n");
+        ec_blocks.push(arr);
+        block_number += 1;
     }
 
+    // Объединение блоков данных и блоков байтов коррекции
+    let mut final_stream: Vec<u32> = Vec::new();
+    let max_len = bytes_arr.iter().copied().max().unwrap_or(0);
+    
+    for i in 0..max_len as usize {
+        for block in &data_blocks {
+            if i < block.len() {
+                final_stream.push(block[i as usize]);
+            }
+        }
+    }
+    
+    // Добавление из блоков коррекции
+    for i in 0..18 {
+        for block in &ec_blocks {
+            final_stream.push(block[i as usize]);
+        }
+    }
+
+    println!("Финальный поток байтов:\n{final_stream:?}")
 }
 
 fn generate_galois_tables() -> ([u32; 256], [u32; 256]) {

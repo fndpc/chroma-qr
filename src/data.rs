@@ -1,4 +1,4 @@
-fn main() {
+pub fn get_bytes() -> Vec<u32>{
     // уровень коррекции - Q
     // версия - 5
     // байтов коррекции - 18
@@ -13,17 +13,17 @@ fn main() {
     let amount_of_data = format!("{len_of_message:08b}");
     let (table7, table8) = generate_galois_tables();
 
-    println!("Исходная строка: {}", s);
-    println!("Метод кодирования: {}", encoding_method_info);
-    println!("Длина исходной строки: {}", len_of_message);
-    println!("Количество данных в двоичном виде: {}", amount_of_data);
+    //println!("Исходная строка: {}", s);
+    //println!("Метод кодирования: {}", encoding_method_info);
+    //println!("Длина исходной строки: {}", len_of_message);
+    //println!("Количество данных в двоичном виде: {}", amount_of_data);
 
     // Сообщение
     let bytes = s.as_bytes();
 
-    for byte in bytes {
-        print!("{:08b} ", byte);
-    }
+    //for byte in bytes {
+    //    print!("{:08b} ", byte);
+    //}
 
     // Добавление служебных полей 
     bit_sequence.push_str(&encoding_method_info);
@@ -31,14 +31,14 @@ fn main() {
     for byte in bytes {
         bit_sequence.push_str(&format!("{byte:08b}"))
     }
-    println!("\n{}", bit_sequence);
+    //println!("\n{}", bit_sequence);
 
     //Заполнение
     while bit_sequence.chars().count() % 8 != 0 {
         bit_sequence.push_str("0")
     }
-    println!("\nПосле добавления нулей: {}", bit_sequence);
-    println!("Длина последовательности бит: {}   необходимая длина: 496", bit_sequence.len());
+    //println!("\nПосле добавления нулей: {}", bit_sequence);
+    //println!("Длина последовательности бит: {}   необходимая длина: 496", bit_sequence.len());
     let bytes_to_append: u32 = (496usize.saturating_sub(bit_sequence.len()) / 8) as u32;
     for i in 0..bytes_to_append {
         if i % 2 == 0 {
@@ -63,7 +63,7 @@ fn main() {
             bytes_arr.push(bytes_per_block);
         }
     }
-    println!("{:?}", bytes_arr);
+    //println!("{:?}", bytes_arr);
 
     let mut data_blocks: Vec<Vec<u32>> = Vec::new();
     let mut ec_blocks: Vec<Vec<u32>> = Vec::new();
@@ -86,7 +86,7 @@ fn main() {
         }
         let last_index_in_chunk = (block * 8) as usize;
         bit_sequence = bit_sequence[last_index_in_chunk..].to_string();
-        println!("Блок {}, размер: {}, масив байт {:?}", block_number, block, arr);
+        //println!("Блок {}, размер: {}, масив байт {:?}", block_number, block, arr);
         data_blocks.push(arr[..block as usize].to_vec()); // Сохраняем блок данных
 
         // Алгоритм добавления коррекции (Количество байтов коррекции - 18)
@@ -111,7 +111,7 @@ fn main() {
                 }
             }
         }
-        println!("Блок {block_number} после создание байтов коррекции: {arr:?}\n");
+        //println!("Блок {block_number} после создание байтов коррекции: {arr:?}\n");
         ec_blocks.push(arr);
         block_number += 1;
     }
@@ -135,7 +135,8 @@ fn main() {
         }
     }
 
-    println!("Финальный поток байтов:\n{final_stream:?}")
+    final_stream
+    //println!("Финальный поток байтов:\n{final_stream:?}")
 }
 
 fn generate_galois_tables() -> ([u32; 256], [u32; 256]) {

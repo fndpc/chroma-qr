@@ -5,7 +5,7 @@ pub fn get_bytes() -> Vec<u32>{
     // генерирующий многочлен - 215, 234, 158, 94, 184, 97, 118, 170, 79, 187, 152, 148, 252, 179, 5, 98, 96, 153
 
     let generating_polynomial = [215, 234, 158, 94, 184, 97, 118, 170, 79, 187, 152, 148, 252, 179, 5, 98, 96, 153];
-    let s = String::from("Hello world");
+    let s = String::from("https://github.com/fndpc");
 
     let mut bit_sequence = String::new();
     let encoding_method_info = "0100";

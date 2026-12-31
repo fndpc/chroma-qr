@@ -21,7 +21,7 @@ fn main() {
     }
     
     let bytes: Vec<u32> = get_bytes();
-    print!("\nМатрица после вставки квадратов:\n");
+    // print!("\nМатрица после вставки квадратов:\n");
     draw_search_patterns(0, 0, &mut matrix);
     draw_search_patterns(0, 30, &mut matrix);
     draw_search_patterns(30, 0, &mut matrix);
@@ -33,7 +33,7 @@ fn main() {
     draw_data(&bytes, &mut matrix);
     draw_mask_code(&mut matrix);
     apply_mask_to_data(&mut matrix);
-    print_matrix_as_digits(&matrix);
+    // print_matrix_as_digits(&matrix);
 
     // Выбраная маска - 0, код 011010101011111
     print_qr(&matrix);

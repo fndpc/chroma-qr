@@ -28,10 +28,14 @@ fn main() {
 
     draw_synchronization_strips(6, 6, 29, 6, &mut matrix); // Рисует горизотальную полосу
     draw_synchronization_strips(6, 6, 6, 29, &mut matrix);
-    draw_alignment_patterns(30, 30, &mut matrix);
+    draw_alignment_patterns(28, 28, &mut matrix);
     save_place_for_codes(&mut matrix);
     draw_data(&bytes, &mut matrix);
+    draw_mask_code(&mut matrix);
+    apply_mask_to_data(&mut matrix);
     print_matrix_as_digits(&matrix);
+
+    // Выбраная маска - 0, код 011010101011111
     print_qr(&matrix);
 }
 
@@ -67,7 +71,7 @@ fn draw_data(bytes: &Vec<u32>, matrix: &mut Vec<Vec<u32>>) {
                     if matrix[36-row][36-(double_column*2)-i-align_line_shift] != 0 {
                         continue;
                     } else {
-                        matrix[36-row][36-(double_column*2)-i-align_line_shift] = bytes_vec[indx].to_digit(10).expect("Ожидалась цифра")+2;
+                        matrix[36-row][36-(double_column*2)-i-align_line_shift] = 2 - bytes_vec[indx].to_digit(10).expect("Ожидалась цифра");
                         indx += 1;
                     }
                 }
@@ -79,12 +83,24 @@ fn draw_data(bytes: &Vec<u32>, matrix: &mut Vec<Vec<u32>>) {
                     if matrix[row][36-(double_column*2)-i-align_line_shift] != 0 {
                         continue;
                     } else {
-                        matrix[row][36-(double_column*2)-i-align_line_shift] = bytes_vec[indx].to_digit(10).expect("Ожидалась цифра")+2;
+                        matrix[row][36-(double_column*2)-i-align_line_shift] = 2 - bytes_vec[indx].to_digit(10).expect("Ожидалась цифра");
                         indx += 1;
                     }
                 }
             }
             direction = "up";
+        }
+    }
+}
+
+fn apply_mask_to_data(matrix: &mut Vec<Vec<u32>>) {
+    //(X+Y) % 2
+    let scale = matrix.len();
+    for i in 0..scale {
+        for j in 0..scale {
+            if (i+j)%2 == 0 {
+                matrix[i][j] = if matrix[i][j] == 1 {2} else if matrix[i][j] == 2 {1} else {continue};
+            }
         }
     }
 }
@@ -152,16 +168,50 @@ fn draw_synchronization_strips(start_x: u32, start_y: u32, finish_x: u32, finish
     }
 }
 
+fn draw_mask_code(matrix: &mut Vec<Vec<u32>>) {
+    let code: Vec<char> = "011010101011111".chars().collect();
+    let mut index = 0; 
+
+    // Левый верхний
+    for i in 0..9 {
+        if i==6 {
+            continue;
+        } else {
+            matrix[8][i] = code[index].to_digit(10).expect("Ожидалась цифра")+2;
+            index += 1;
+        }
+    }
+
+    for i in (0..8).rev() {
+        if i == 6 { continue; }
+        matrix[i][8] = code[index].to_digit(10).expect("Ожидалась цифра") + 2;
+        index += 1;
+    }
+
+    // Нижний и правый верхний
+    index = 0;
+    for i in 0..7 {
+        matrix[36-i][8] = code[index].to_digit(10).expect("Ожидалась цифра")+2;
+        index += 1;
+    }
+
+    for i in 0..8 {
+        matrix[8][29 + i] = code[index].to_digit(10).expect("Ожидалась цифра")+2;
+        index += 1;
+    }
+}
+
 fn print_qr(matrix: &Vec<Vec<u32>>) {
     let scale = matrix.len();
+    let border_scale = 1;
     let total_steps = (scale * 3) as f64;
-
-    print!("\x1b[38;2;255;255;255m{}\n", "███".repeat(scale+2));
+    for _ in 0..border_scale {
+        print!("\x1b[38;2;255;255;255m{}\n", "███".repeat(scale+border_scale*2));
+    }
     for row in 0..scale {
 
         // создание рамки до
-        print!("\x1b[38;2;255;255;255m███");
-
+        print!("\x1b[38;2;255;255;255m{}", "███".repeat(border_scale));
         // Сама матрица, без рамок
 
         for i in 0..scale {
@@ -178,14 +228,17 @@ fn print_qr(matrix: &Vec<Vec<u32>>) {
                     print!("\x1b[38;2;{r};{g};{b}m█");
                 }
             } else {
-                print!("\x1b[38;2;255;255;255m███");
+                print!("\x1b[38;2;255;255;255m{}", "███");
+                //print!("   ");
             }
         }
         //создание рамки после
-        print!("\x1b[38;2;255;255;255m███");
+        print!("\x1b[38;2;255;255;255m{}", "███".repeat(border_scale));
         print!("\n");
     }
-    print!("\x1b[38;2;255;255;255m{}\n", "███".repeat(scale+2));
+    for _ in 0..border_scale {
+        print!("\x1b[38;2;255;255;255m{}\n", "███".repeat(scale+border_scale*2));
+    }
 }
 
 fn print_matrix_as_digits(matrix: &Vec<Vec<u32>>) {
@@ -199,9 +252,11 @@ fn print_matrix_as_digits(matrix: &Vec<Vec<u32>>) {
 
 fn save_place_for_codes(matrix: &mut Vec<Vec<u32>>) {
     for i in 0..9 {
+       if i == 6 { continue; }
         // Резервирование верхних квадратов
         if i == 8 {
             for j in 0..9 {
+                if j == 6 { continue; }
                 matrix[i][j] = 4;
                 matrix[i][36-j] = 4;
             }
@@ -210,5 +265,7 @@ fn save_place_for_codes(matrix: &mut Vec<Vec<u32>>) {
             matrix[i][8] = 4;
         }
         matrix[36-i][8] = 4;
+        // Вечно черный квадрат
+        matrix[29][8] = 3;
     }
 }

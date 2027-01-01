@@ -1,6 +1,7 @@
 draw
 data
-
+main
+render
 
 # Added by cargo
 

@@ -69,7 +69,6 @@ pub fn get_bytes() -> Vec<u32>{
     let mut ec_blocks: Vec<Vec<u32>> = Vec::new();
 
     //Создание байтов коррекции
-    let mut block_number = 1;
     for &block in &bytes_arr {
         let mut arr: Vec<u32> = Vec::new(); 
         let maximum = block.max(18);
@@ -86,34 +85,31 @@ pub fn get_bytes() -> Vec<u32>{
         }
         let last_index_in_chunk = (block * 8) as usize;
         bit_sequence = bit_sequence[last_index_in_chunk..].to_string();
-        //println!("Блок {}, размер: {}, масив байт {:?}", block_number, block, arr);
         data_blocks.push(arr[..block as usize].to_vec()); // Сохраняем блок данных
 
         // Алгоритм добавления коррекции (Количество байтов коррекции - 18)
-        for i in 0..block {
-            let A = arr[0];
+        for _ in 0..block {
+            let a = arr[0];
             arr.remove(0);
             arr.push(0);
 
-            if A == 0 {
+            if a == 0 {
                continue; 
             } else {
-                let mut B = table8[A as usize];
+                let b = table8[a as usize];
 
                 for j in 0..18 {
-                    let mut C = generating_polynomial[j] + B;
-                    if C > 254 {
-                        C = C % 255;
+                    let mut c = generating_polynomial[j] + b;
+                    if c > 254 {
+                        c = c % 255;
                     }
-                    let galo_number = table7[C as usize];
+                    let galo_number = table7[c as usize];
                     let result = arr[j] ^ galo_number;
                     arr[j] = result;
                 }
             }
         }
-        //println!("Блок {block_number} после создание байтов коррекции: {arr:?}\n");
         ec_blocks.push(arr);
-        block_number += 1;
     }
 
     // Объединение блоков данных и блоков байтов коррекции
